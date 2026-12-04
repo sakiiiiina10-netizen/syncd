@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { Student, FeeSetup, FeePayment } from '@/lib/types';
 import { UNITS } from '@/lib/constants';
+import { CreditCard, Banknote } from 'lucide-react';
 import { calculateStudentFee, getOverallFeeStatus, getDueDateForUnit } from '@/lib/feeCalc';
 
 export default function Fees() {
@@ -297,6 +298,7 @@ function FeeDetailModal({ student, feeSetups, payments, year, onClose, onRecordP
                 <th className="px-3 py-2 text-right font-semibold text-gray-700 dark:text-gray-300">Paid</th>
                 <th className="px-3 py-2 text-left font-semibold text-gray-700 dark:text-gray-300">Due Date</th>
                 <th className="px-3 py-2 text-left font-semibold text-gray-700 dark:text-gray-300">Payment Date</th>
+                <th className="px-3 py-2 text-left font-semibold text-gray-700 dark:text-gray-300">Mode</th>
                 <th className="px-3 py-2 text-center font-semibold text-gray-700 dark:text-gray-300">Status</th>
                 <th className="px-3 py-2 text-center font-semibold text-gray-700 dark:text-gray-300">Action</th>
               </tr>
@@ -321,6 +323,23 @@ function FeeDetailModal({ student, feeSetups, payments, year, onClose, onRecordP
                         <span className="text-gray-400">—</span>
                       )}
                     </td>
+                    <td className="px-3 py-3 text-gray-600 dark:text-gray-400">
+                      {(() => {
+                        const payment = payments.find((p) => p.unit_number === u.unit);
+                        if (!payment?.payment_mode || !u.paymentDate) return <span className="text-gray-400">—</span>;
+                        return payment.payment_mode === 'online' ? (
+                          <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
+                            <CreditCard className="h-3.5 w-3.5" />
+                            Online{payment.bank_name ? ` — ${payment.bank_name}` : ''}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-gray-600 dark:text-gray-400">
+                            <Banknote className="h-3.5 w-3.5" />
+                            Offline
+                          </span>
+                        );
+                      })()}
+                    </td>
                     <td className="px-3 py-3 text-center"><StatusBadge status={u.status} /></td>
                     <td className="px-3 py-3 text-center">
                       <button
@@ -340,7 +359,7 @@ function FeeDetailModal({ student, feeSetups, payments, year, onClose, onRecordP
                 <td className="px-3 py-3 text-right font-bold text-gray-900 dark:text-white">₹{feeData.totalExpected.toLocaleString('en-IN')}</td>
                 <td className="px-3 py-3 text-right font-bold text-green-600">₹{feeData.totalPaid.toLocaleString('en-IN')}</td>
                 <td colSpan={2} className="px-3 py-3 text-right font-bold text-orange-500">Pending: ₹{feeData.totalPending.toLocaleString('en-IN')}</td>
-                <td colSpan={2}></td>
+                <td colSpan={3}></td>
               </tr>
             </tfoot>
           </table>
@@ -373,6 +392,8 @@ function PaymentModal({ student, feeSetups, payments, year, initialUnit, onClose
   const [paymentAmount, setPaymentAmount] = useState(existingPaymentForInit?.amount_paid?.toString() ?? '');
   const [fineAmount, setFineAmount] = useState(existingPaymentForInit?.fine_paid?.toString() ?? '');
   const [paymentDate, setPaymentDate] = useState(existingPaymentForInit?.payment_date ?? new Date().toISOString().split('T')[0]);
+  const [paymentMode, setPaymentMode] = useState<'online' | 'offline' | ''>(existingPaymentForInit?.payment_mode ?? '');
+  const [bankName, setBankName] = useState(existingPaymentForInit?.bank_name ?? '');
   const [manualStatus, setManualStatus] = useState(existingPaymentForInit?.status ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -416,6 +437,8 @@ function PaymentModal({ student, feeSetups, payments, year, initialUnit, onClose
       payment_date: paid > 0 ? paymentDate : null,
       due_date: dueDate,
       subject_group: student.subject_group,
+      payment_mode: paid > 0 && paymentMode ? paymentMode : null,
+      bank_name: paid > 0 && paymentMode === 'online' ? bankName.trim() || null : null,
     };
 
     let result;
@@ -463,6 +486,8 @@ function PaymentModal({ student, feeSetups, payments, year, initialUnit, onClose
                   setFineAmount(ep?.fine_paid?.toString() ?? '');
                   setPaymentDate(ep?.payment_date ?? new Date().toISOString().split('T')[0]);
                   setManualStatus(ep?.status ?? '');
+                  setPaymentMode(ep?.payment_mode ?? '');
+                  setBankName(ep?.bank_name ?? '');
                 }}
                 className={`rounded-xl border px-3 py-2 text-sm font-medium transition-all ${
                   selectedUnit === u.number
@@ -517,6 +542,45 @@ function PaymentModal({ student, feeSetups, payments, year, initialUnit, onClose
               className="input"
             />
           </div>
+          <div className="sm:col-span-2">
+            <label className="label">Payment Mode</label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setPaymentMode('online')}
+                className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition-all ${
+                  paymentMode === 'online'
+                    ? 'border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950 dark:text-blue-300'
+                    : 'border-gray-200 text-gray-600 hover:border-gray-300 dark:border-gray-700 dark:text-gray-400'
+                }`}
+              >
+                Online
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaymentMode('offline')}
+                className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition-all ${
+                  paymentMode === 'offline'
+                    ? 'border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950 dark:text-blue-300'
+                    : 'border-gray-200 text-gray-600 hover:border-gray-300 dark:border-gray-700 dark:text-gray-400'
+                }`}
+              >
+                Offline (Cash / Cheque)
+              </button>
+            </div>
+          </div>
+          {paymentMode === 'online' && (
+            <div className="sm:col-span-2">
+              <label className="label">Bank Name</label>
+              <input
+                type="text"
+                value={bankName}
+                onChange={(e) => setBankName(e.target.value)}
+                placeholder="Bank used for the online transfer"
+                className="input"
+              />
+            </div>
+          )}
           <div className="sm:col-span-2">
             <label className="label">Date of Payment</label>
             <input
