@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, User, Mail, Phone, GraduationCap, Users as UsersIcon,
-  Wallet, ClipboardCheck, Calendar, Pencil, Trash2,
+  Wallet, ClipboardCheck, Calendar, Pencil, Trash2, Download,
 } from 'lucide-react';
 import Layout from '@/components/Layout';
 import StatusBadge from '@/components/StatusBadge';
@@ -12,6 +12,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Student, FeeSetup, FeePayment, AttendanceRecord } from '@/lib/types';
 import { UNITS } from '@/lib/constants';
 import { calculateStudentFee, getOverallFeeStatus } from '@/lib/feeCalc';
+import { exportStudentPdf } from '@/lib/studentPdf';
 
 export default function StudentProfile() {
   const { id } = useParams<{ id: string }>();
@@ -131,6 +132,13 @@ export default function StudentProfile() {
             </div>
 
             <div className="mt-6 flex gap-2">
+              <button
+                onClick={() => exportStudentPdf({ student, feeSetups, payments, attendance })}
+                className="btn-secondary flex-1"
+              >
+                <Download className="h-4 w-4" />
+                Export PDF
+              </button>
               <button onClick={() => setShowEditModal(true)} className="btn-secondary flex-1">
                 <Pencil className="h-4 w-4" />
                 Edit
