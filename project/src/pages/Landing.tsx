@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { GraduationCap, ArrowRight } from 'lucide-react';
+import { GraduationCap, ArrowRight, Users } from 'lucide-react';
 import { SCHOOL_NAME } from '@/lib/constants';
 
 export default function Landing() {
@@ -18,13 +18,21 @@ export default function Landing() {
 
         <div className="mt-8 space-y-3">
           <Link to="/login" className="btn-primary w-full justify-center py-3 text-base">
-            Login
+            Staff Login
             <ArrowRight className="h-5 w-5" />
           </Link>
-          <Link to="/signup" className="btn-secondary w-full justify-center py-3 text-base">
-            Create Account
+          <Link
+            to="/parent/login"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 py-3 text-base font-semibold text-emerald-700 transition-all hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950"
+          >
+            <Users className="h-5 w-5" />
+            Parent Portal
           </Link>
         </div>
+
+        <p className="mt-6 text-xs text-gray-400 dark:text-gray-500">
+          Teachers can create an account with Staff Login. Parents need their child's name and admission number.
+        </p>
       </div>
     </div>
   );
