@@ -13,8 +13,8 @@ interface AuthContextType {
   signUp: (email: string, password: string) => Promise<{ error: string | null }>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
-  registerParent: (childName: string, admissionNumber: string) => Promise<{ error: string | null }>;
-  validateParentInfo: (childName: string, admissionNumber: string) => Promise<boolean>;
+  registerParent: (childName: string, admissionNumber: string, className: string, section: string) => Promise<{ error: string | null }>;
+  validateParentInfo: (childName: string, admissionNumber: string, className: string, section: string) => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -93,18 +93,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   };
 
-  const validateParentInfo = async (childName: string, admissionNumber: string) => {
+  const validateParentInfo = async (childName: string, admissionNumber: string, className: string, section: string) => {
     const { data, error } = await supabase.rpc('validate_parent_info', {
       p_child_name: childName,
       p_admission_number: admissionNumber,
+      p_class: className,
+      p_section: section,
     });
     return !error && data === true;
   };
 
-  const registerParent = async (childName: string, admissionNumber: string) => {
+  const registerParent = async (childName: string, admissionNumber: string, className: string, section: string) => {
     const { error } = await supabase.rpc('register_parent', {
       p_child_name: childName,
       p_admission_number: admissionNumber,
+      p_class: className,
+      p_section: section,
     });
     if (error) {
       return { error: 'We could not match that child name and admission number. Please check with the school office.' };
