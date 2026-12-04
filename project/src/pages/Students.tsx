@@ -1,9 +1,10 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Search, Eye, Pencil, Trash2, AlertCircle, Filter } from 'lucide-react';
+import { Plus, Search, Eye, Pencil, Trash2, AlertCircle, Filter, Upload } from 'lucide-react';
 import Layout from '@/components/Layout';
 import PageHeader from '@/components/PageHeader';
 import AddStudentModal from '@/components/AddStudentModal';
+import BulkImportModal from '@/components/BulkImportModal';
 import StatusBadge from '@/components/StatusBadge';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
@@ -20,6 +21,7 @@ export default function Students() {
   const [classFilter, setClassFilter] = useState('');
   const [sectionFilter, setSectionFilter] = useState('');
   const [showModal, setShowModal] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -100,10 +102,16 @@ export default function Students() {
         title="Students"
 subtitle={`${filtered.length} of ${students.length} students${classFilter ? ` â€” ${classFilter}${sectionFilter ? ` (Section ${sectionFilter})` : ''}` : ''}`}
         action={
-          <button onClick={() => { setEditingStudent(null); setShowModal(true); }} className="btn-primary">
-            <Plus className="h-4 w-4" />
-            Add Student
-          </button>
+          <div className="flex gap-2">
+            <button onClick={() => setShowImport(true)} className="btn-secondary">
+              <Upload className="h-4 w-4" />
+              Bulk Upload
+            </button>
+            <button onClick={() => { setEditingStudent(null); setShowModal(true); }} className="btn-primary">
+              <Plus className="h-4 w-4" />
+              Add Student
+            </button>
+          </div>
         }
       />
 
@@ -224,6 +232,13 @@ subtitle={`${filtered.length} of ${students.length} students${classFilter ? ` â€
           onClose={() => setShowModal(false)}
           onSaved={loadData}
           editingStudent={editingStudent}
+        />
+      )}
+
+      {showImport && (
+        <BulkImportModal
+          onClose={() => setShowImport(false)}
+          onImported={loadData}
         />
       )}
 
