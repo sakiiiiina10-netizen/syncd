@@ -1,10 +1,13 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from '@/context/AuthContext';
+import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import ProtectedRoute from '@/components/ProtectedRoute';
+import LoadingScreen from '@/components/LoadingScreen';
 import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
 import Signup from '@/pages/Signup';
+import ParentLogin from '@/pages/ParentLogin';
+import ParentPortal from '@/pages/ParentPortal';
 import Dashboard from '@/pages/Dashboard';
 import Students from '@/pages/Students';
 import StudentProfile from '@/pages/StudentProfile';
@@ -15,26 +18,44 @@ import Reports from '@/pages/Reports';
 import Analytics from '@/pages/Analytics';
 import Settings from '@/pages/Settings';
 
+function AppRoutes() {
+  const { user, loading } = useAuth();
+
+  if (loading) return <LoadingScreen message="Loading..." />;
+
+  const staff = (element: React.ReactElement) => (
+    <ProtectedRoute allowed="staff">
+      <div key={user?.id ?? 'staff'}>{element}</div>
+    </ProtectedRoute>
+  );
+
+  return (
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+      <Route path="/parent/login" element={<ParentLogin />} />
+      <Route path="/parent" element={<ProtectedRoute allowed="parent"><ParentPortal key={user?.id} /></ProtectedRoute>} />
+      <Route path="/dashboard" element={staff(<Dashboard />)} />
+      <Route path="/students" element={staff(<Students />)} />
+      <Route path="/students/:id" element={staff(<StudentProfile />)} />
+      <Route path="/attendance" element={staff(<Attendance />)} />
+      <Route path="/fees" element={staff(<Fees />)} />
+      <Route path="/fees/setup" element={staff(<FeeSetupPage />)} />
+      <Route path="/reports" element={staff(<Reports />)} />
+      <Route path="/analytics" element={staff(<Analytics />)} />
+      <Route path="/settings" element={staff(<Settings />)} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
 export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-            <Route path="/students" element={<ProtectedRoute><Students /></ProtectedRoute>} />
-            <Route path="/students/:id" element={<ProtectedRoute><StudentProfile /></ProtectedRoute>} />
-            <Route path="/attendance" element={<ProtectedRoute><Attendance /></ProtectedRoute>} />
-            <Route path="/fees" element={<ProtectedRoute><Fees /></ProtectedRoute>} />
-            <Route path="/fees/setup" element={<ProtectedRoute><FeeSetupPage /></ProtectedRoute>} />
-            <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
-            <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
-            <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <AppRoutes />
         </BrowserRouter>
       </AuthProvider>
     </ThemeProvider>
