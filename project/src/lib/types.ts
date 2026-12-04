@@ -42,6 +42,8 @@ export interface FeePayment {
   payment_date: string | null;
   due_date: string | null;
   subject_group: string | null;
+  payment_mode: 'online' | 'offline' | null;
+  bank_name: string | null;
   created_at: string;
 }
 
